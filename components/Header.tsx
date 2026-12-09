@@ -1,0 +1,25 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Menu, X, Heart, House } from "lucide-react";
+
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="site-header">
+      <div className="container header-inner">
+        <Link href="/" className="brand"><span className="brand-mark"><House size={19}/></span><span>escale<span className="brand-accent">landes</span></span></Link>
+        <nav className={open ? "main-nav nav-open" : "main-nav"}>
+          <Link href="/logements" onClick={() => setOpen(false)}>Tous les logements</Link>
+          <a href="/#experiences" onClick={() => setOpen(false)}>Inspirations</a>
+          <a href="/#hosts" onClick={() => setOpen(false)}>Devenir hôte</a>
+        </nav>
+        <div className="header-actions">
+          <Link href="/favoris" className="favorites-link"><Heart size={17}/> Favoris</Link>
+          <Link href="/logements" className="host-button">Explorer les Landes</Link>
+          <button className="mobile-menu" aria-label="Ouvrir le menu" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+        </div>
+      </div>
+    </header>
+  );
+}
