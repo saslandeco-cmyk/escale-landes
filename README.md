@@ -14,11 +14,11 @@ Marketplace de réservation (type Booking.com) construite avec Next.js. Plusieur
 - Interface responsive et navigation mobile.
 
 ## Installation
-Prérequis : Node.js 20.9+ et npm.
+Prérequis : Node.js 20.9+, npm, et une base PostgreSQL (voir ci-dessous).
 
 ```bash
 npm install
-cp .env.example .env
+cp .env.example .env   # renseigner DATABASE_URL et AUTH_SECRET
 npm run db:push
 npm run db:seed
 npm run dev
@@ -36,21 +36,24 @@ Ouvrir http://localhost:3000
 - `lib/` : accès aux données (Prisma), authentification, règles métier
 - `prisma/` : schéma de base de données et script de seed
 
-## Base de données
-SQLite via Prisma, intégrée au projet (pas de service externe à configurer). Le fichier `dev.db` est généré localement par `npm run db:push` et n'est pas versionné.
+## Base de données (PostgreSQL)
+Le projet utilise PostgreSQL via Prisma (driver adapter `@prisma/adapter-pg`). Vercel ne fournissant pas de disque persistant pour une base SQLite locale, il faut une base Postgres hébergée.
 
-- `npm run db:push` : applique le schéma `prisma/schema.prisma` à la base locale.
-- `npm run db:seed` : réinitialise les comptes et logements de démonstration.
+**Sur Vercel** : onglet *Storage* du projet → *Create Database* → *Postgres* (intégration Neon, gratuite). Vercel ajoute automatiquement la variable d'environnement `DATABASE_URL` au projet.
+
+**En local** : copier cette même chaîne de connexion dans `.env` (`DATABASE_URL=...`), ou utiliser `vercel env pull .env` si la CLI Vercel est installée et liée au projet.
+
+- `npm run db:push` : applique le schéma `prisma/schema.prisma` à la base.
+- `npm run db:seed` : (ré)initialise les comptes et logements de démonstration.
 
 ## Important avant mise en production
 Le paiement reste simulé : une réservation crée une demande "en attente", confirmée manuellement par l'hôte — aucun débit n'est effectué.
 
 Pour une mise en production, prévoir ensuite :
-1. PostgreSQL (au lieu de SQLite) pour un usage multi-instances/serverless.
-2. Paiements Stripe Connect si plusieurs hébergeurs encaissent directement.
-3. Calendriers synchronisés (iCal/API), règles d'annulation et gestion des cautions.
-4. Emails transactionnels, modération des annonces, back-office admin.
-5. RGPD, CGV, médiation, assurance, fiscalité et conformité des paiements.
+1. Paiements Stripe Connect si plusieurs hébergeurs encaissent directement.
+2. Calendriers synchronisés (iCal/API), règles d'annulation et gestion des cautions.
+3. Emails transactionnels, modération des annonces, back-office admin.
+4. RGPD, CGV, médiation, assurance, fiscalité et conformité des paiements.
 
 ## Personnalisation
 Les logements de démonstration sont définis dans `prisma/seed.ts`. En usage réel, les hôtes créent et modifient leurs logements depuis `/hote`.
