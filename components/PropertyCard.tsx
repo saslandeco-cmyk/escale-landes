@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Heart, Star, Users, MapPin } from "lucide-react";
-import { Property } from "@/lib/properties";
+import type { Property } from "@/lib/types";
 import { useFavorites } from "./FavoritesProvider";
 
 export default function PropertyCard({ property }: { property: Property }) {

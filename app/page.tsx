@@ -2,10 +2,14 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck, Leaf, Sparkles, Waves, TreePine, Sun } from "lucide-react";
 import SearchBar from "@/components/SearchBar";
 import PropertyCard from "@/components/PropertyCard";
-import { properties } from "@/lib/properties";
+import { listProperties } from "@/lib/properties";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const properties = await listProperties();
   return <>
+
     <main>
       <section className="hero">
         <div className="hero-image"/>
@@ -39,7 +43,7 @@ export default function HomePage() {
         <div className="section-heading"><div><span className="eyebrow">POURQUOI ESCALE LANDES ?</span><h2>Plus qu'une réservation.</h2></div></div>
         <div className="benefit-grid"><div><span className="benefit-icon"><Sparkles/></span><h3>Des adresses singulières</h3><p>Une sélection de logements avec une vraie personnalité, du studio au séjour d'exception.</p></div><div><span className="benefit-icon"><ShieldCheck/></span><h3>Une expérience claire</h3><p>Des informations utiles, des tarifs lisibles et un parcours de réservation sans détour.</p></div><div><span className="benefit-icon"><Leaf/></span><h3>Un ancrage local</h3><p>Une plateforme dédiée au territoire et à celles et ceux qui le font vivre.</p></div></div>
       </section>
-      <section className="host-cta" id="hosts"><div className="container host-cta-inner"><div><span className="eyebrow light-eyebrow">VOUS ÊTES HÉBERGEUR ?</span><h2>Faites découvrir<br/><em>votre coin des Landes.</em></h2></div><p>Rejoignez une plateforme locale pensée pour valoriser les hébergements et simplifier les séjours.</p><a href="mailto:bonjour@escalelandes.fr" className="light-button">Présenter mon logement <ArrowRight size={17}/></a></div></section>
+      <section className="host-cta" id="hosts"><div className="container host-cta-inner"><div><span className="eyebrow light-eyebrow">VOUS ÊTES HÉBERGEUR ?</span><h2>Faites découvrir<br/><em>votre coin des Landes.</em></h2></div><p>Rejoignez une plateforme locale pensée pour valoriser les hébergements et simplifier les séjours.</p><Link href="/inscription?role=hote" className="light-button">Présenter mon logement <ArrowRight size={17}/></Link></div></section>
     </main>
   </>;
 }

@@ -1,0 +1,20 @@
+export type Property = {
+  id: string;
+  slug: string;
+  name: string;
+  location: string;
+  area: string;
+  type: string;
+  price: number;
+  rating: number;
+  reviews: number;
+  guests: number;
+  bedrooms: number;
+  bathrooms: number;
+  image: string;
+  gallery: string[];
+  description: string;
+  features: string[];
+  badge?: string;
+  hostId: string;
+};
