@@ -21,9 +21,11 @@ const PROPERTY_TYPES = [
 export default function PropertyForm({
   action,
   property,
+  hostOptions,
 }: {
   action: (prevState: PropertyFormState, formData: FormData) => Promise<PropertyFormState>;
   property?: Property;
+  hostOptions?: { id: string; name: string; email: string }[];
 }) {
   const [state, formAction, isPending] = useActionState(action, null);
   const [mainImagePreview, setMainImagePreview] = useState<string | null>(property?.image ?? null);
@@ -63,6 +65,9 @@ export default function PropertyForm({
   return (
     <form action={formAction} className="dashboard-form" encType="multipart/form-data">
       {property && <input type="hidden" name="id" value={property.id} />}
+      {hostOptions && (
+        <label className="auth-field"><span>Hôte propriétaire</span><select name="hostId" required defaultValue={property?.hostId ?? ""}><option value="" disabled>Sélectionner un hôte</option>{hostOptions.map((h) => <option key={h.id} value={h.id}>{h.name} ({h.email})</option>)}</select></label>
+      )}
       <label className="auth-field"><span>Nom du logement</span><input type="text" name="name" required defaultValue={property?.name} /></label>
       <div className="dashboard-form-row">
         <label className="auth-field"><span>Ville</span><input type="text" name="location" required defaultValue={property?.location} /></label>

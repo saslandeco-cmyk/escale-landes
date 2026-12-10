@@ -7,7 +7,7 @@ export type SessionUser = {
   id: string;
   email: string;
   name: string;
-  role: "TRAVELER" | "HOST";
+  role: "TRAVELER" | "HOST" | "ADMIN";
 };
 
 const COOKIE_NAME = "escale_session";
@@ -55,7 +55,7 @@ export async function getSession(): Promise<SessionUser | null> {
       id: String(payload.sub),
       email: String(payload.email),
       name: String(payload.name),
-      role: payload.role === "HOST" ? "HOST" : "TRAVELER",
+      role: payload.role === "HOST" ? "HOST" : payload.role === "ADMIN" ? "ADMIN" : "TRAVELER",
     };
   } catch {
     return null;

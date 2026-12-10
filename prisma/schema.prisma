@@ -9,6 +9,7 @@ generator client {
 enum Role {
   TRAVELER
   HOST
+  ADMIN
 }
 
 enum BookingStatus {
@@ -23,6 +24,7 @@ model User {
   passwordHash String
   name         String
   role         Role
+  suspended    Boolean    @default(false)
   createdAt    DateTime   @default(now())
   properties   Property[]
   bookings     Booking[]
@@ -49,6 +51,7 @@ model Property {
   features    String
   freeCancellation Boolean @default(false)
   icalImportUrls String @default("[]")
+  suspended   Boolean   @default(false)
   badge       String?
   createdAt   DateTime  @default(now())
   bookings    Booking[]

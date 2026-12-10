@@ -16,6 +16,7 @@ export type Property = {
   description: string;
   features: string[];
   freeCancellation: boolean;
+  suspended: boolean;
   badge?: string;
   hostId: string;
 };

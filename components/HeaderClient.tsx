@@ -20,8 +20,8 @@ export default function HeaderClient({ session }: { session: SessionUser | null 
           <Link href="/favoris" className="favorites-link"><Heart size={17}/> Favoris</Link>
           {session ? (
             <>
-              <Link href={session.role === "HOST" ? "/hote" : "/compte"} className="favorites-link">
-                {session.role === "HOST" ? "Tableau de bord" : "Mon compte"}
+              <Link href={session.role === "HOST" ? "/hote" : session.role === "ADMIN" ? "/admin" : "/compte"} className="favorites-link">
+                {session.role === "HOST" ? "Tableau de bord" : session.role === "ADMIN" ? "Administration" : "Mon compte"}
               </Link>
               <form action={logout}>
                 <button type="submit" className="favorites-link" style={{ border: 0, background: "none", cursor: "pointer" }}>Déconnexion</button>

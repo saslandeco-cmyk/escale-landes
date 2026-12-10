@@ -24,12 +24,13 @@ export default async function HostDashboardPage() {
 
     <div className="dashboard-section-head"><h2>Mes logements</h2><Link href="/hote/logements/nouveau" className="dark-button">Ajouter un logement</Link></div>
     {properties.length ? (
-      <div className="dashboard-table-wrap"><table className="dashboard-table"><thead><tr><th>Logement</th><th>Ville</th><th>Prix / nuit</th><th></th></tr></thead><tbody>
+      <div className="dashboard-table-wrap"><table className="dashboard-table"><thead><tr><th>Logement</th><th>Ville</th><th>Prix / nuit</th><th>Statut</th><th></th></tr></thead><tbody>
         {properties.map((property) => (
           <tr key={property.id}>
             <td>{property.name}</td>
             <td>{property.location}</td>
             <td>{property.price} €</td>
+            <td>{property.suspended && <span className="status-badge status-suspended">Suspendu par l&apos;administrateur</span>}</td>
             <td><Link href={`/hote/logements/${property.id}/modifier`} className="text-link">Modifier</Link> <Link href={`/logement/${property.slug}`} className="text-link">Voir</Link></td>
           </tr>
         ))}

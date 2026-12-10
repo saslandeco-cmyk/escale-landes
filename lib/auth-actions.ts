@@ -43,9 +43,10 @@ export async function login(_prevState: AuthFormState, formData: FormData): Prom
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
     return { error: "Email ou mot de passe incorrect." };
   }
+  if (user.suspended) return { error: "Ce compte a été suspendu. Contactez l'administrateur." };
 
   await createSession({ id: user.id, email: user.email, name: user.name, role: user.role });
-  redirect(next || (user.role === "HOST" ? "/hote" : "/compte"));
+  redirect(next || (user.role === "HOST" ? "/hote" : user.role === "ADMIN" ? "/admin" : "/compte"));
 }
 
 export async function logout() {

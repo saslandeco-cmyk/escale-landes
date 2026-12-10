@@ -11,6 +11,7 @@ Marketplace de réservation (type Booking.com) construite avec Next.js. Plusieur
 - Espace hôte (`/hote`) : gestion des logements (création, modification) et des réservations reçues (confirmer/refuser).
 - Synchronisation calendrier iCal (export + import Beds24/Airbnb/Booking.com) pour éviter les doubles réservations entre plateformes.
 - Espace voyageur (`/compte`) : historique des réservations, annulation d'une demande en attente.
+- Back-office admin (`/admin`) : gestion complète de tous les logements, utilisateurs et réservations (création, modification, suspension, suppression).
 - Favoris côté navigateur (localStorage).
 - Interface responsive et navigation mobile.
 
@@ -30,6 +31,7 @@ Ouvrir http://localhost:3000
 ### Comptes de démonstration (créés par `npm run db:seed`)
 - Hôte : `hote.demo@escalelandes.fr` / `motdepasse123`
 - Voyageur : `voyageur.demo@escalelandes.fr` / `motdepasse123`
+- Admin : `admin.demo@escalelandes.fr` / `motdepasse123`
 
 ## Structure
 - `app/` : pages App Router, styles et server actions
@@ -60,6 +62,13 @@ Chaque logement expose une URL d'export iCal (`/api/ical/{id}`, visible et copia
 Dans l'autre sens, l'hôte peut coller des URLs d'export iCal externes (une par ligne) sur cette même page : un bouton "Synchroniser maintenant" récupère immédiatement ces calendriers et bloque les dates correspondantes sur Escale Landes (overlap vérifié aussi bien côté formulaire que côté serveur).
 
 Une synchronisation automatique tourne aussi en tâche de fond via un cron Vercel (`vercel.json`, tous les jours à 4h) qui appelle `/api/ical/sync` pour tous les logements ayant des URLs importées. En option, définir `CRON_SECRET` (même valeur côté Vercel et dans l'en-tête `Authorization: Bearer ...`) pour protéger cette route contre les appels non désirés.
+
+## Back-office admin (`/admin`)
+Réservé au rôle `ADMIN` (non auto-attribuable depuis l'inscription publique — un compte admin ne peut être créé que directement en base ou via `prisma/seed.ts`, comme le compte `admin.demo@escalelandes.fr`).
+
+- `/admin/logements` : tous les logements de la plateforme, quel que soit l'hôte. Créer (au nom d'un hôte existant), modifier, **suspendre** (masqué du site public mais visible par l'hôte et l'admin) ou **supprimer** définitivement (supprime aussi ses réservations).
+- `/admin/utilisateurs` : tous les comptes. Changer de rôle (hôte ↔ voyageur), suspendre (bloque la connexion avec un message explicite) ou supprimer (cascade sur ses logements/réservations). Un admin ne peut pas s'auto-suspendre, s'auto-supprimer, ni agir sur un autre compte admin depuis cette interface.
+- `/admin/reservations` : toutes les réservations, confirmer/refuser/supprimer sans passer par l'hôte concerné.
 
 ## Important avant mise en production
 Le paiement reste simulé : une réservation crée une demande "en attente", confirmée manuellement par l'hôte — aucun débit n'est effectué.

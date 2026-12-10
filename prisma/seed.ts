@@ -172,6 +172,12 @@ async function main() {
     create: { email: "voyageur.demo@escalelandes.fr", name: "Lucas (voyageur démo)", role: "TRAVELER", passwordHash },
   });
 
+  await prisma.user.upsert({
+    where: { email: "admin.demo@escalelandes.fr" },
+    update: {},
+    create: { email: "admin.demo@escalelandes.fr", name: "Admin Escale Landes", role: "ADMIN", passwordHash },
+  });
+
   const createdProperties = [];
   for (const property of demoProperties) {
     const row = await prisma.property.upsert({
@@ -236,6 +242,7 @@ async function main() {
   console.log("Seed terminé.");
   console.log(`Compte hôte démo : hote.demo@escalelandes.fr / ${DEMO_PASSWORD}`);
   console.log(`Compte voyageur démo : voyageur.demo@escalelandes.fr / ${DEMO_PASSWORD}`);
+  console.log(`Compte admin démo : admin.demo@escalelandes.fr / ${DEMO_PASSWORD}`);
 }
 
 main()

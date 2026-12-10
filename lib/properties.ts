@@ -24,13 +24,14 @@ function mapProperty(row: PrismaProperty): Property {
     description: row.description,
     features: JSON.parse(row.features) as string[],
     freeCancellation: row.freeCancellation,
+    suspended: row.suspended,
     badge: row.badge ?? undefined,
     hostId: row.hostId,
   };
 }
 
 export async function listProperties(): Promise<Property[]> {
-  const rows = await prisma.property.findMany({ orderBy: { createdAt: "desc" } });
+  const rows = await prisma.property.findMany({ where: { suspended: false }, orderBy: { createdAt: "desc" } });
   return rows.map(mapProperty);
 }
 
@@ -47,4 +48,11 @@ export async function getPropertyBySlug(slug: string): Promise<Property | null> 
 export async function getPropertyById(id: string): Promise<Property | null> {
   const row = await prisma.property.findUnique({ where: { id } });
   return row ? mapProperty(row) : null;
+}
+
+export async function listAllPropertiesForAdmin() {
+  return prisma.property.findMany({
+    include: { host: true },
+    orderBy: { createdAt: "desc" },
+  });
 }

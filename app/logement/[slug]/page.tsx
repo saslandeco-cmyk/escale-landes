@@ -13,6 +13,8 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
   const property = await getPropertyBySlug(slug);
   if (!property) notFound();
   const [blockedRanges, session] = await Promise.all([getBlockedRanges(property.id), getSession()]);
+  const canViewSuspended = session && (session.role === "ADMIN" || session.id === property.hostId);
+  if (property.suspended && !canViewSuspended) notFound();
   return <main className="detail-page"><div className="container">
     <Link href="/logements" className="back-link"><ArrowLeft size={16}/> Tous les logements</Link>
     <div className="detail-heading"><div><span className="eyebrow">{property.type.toUpperCase()}</span><h1>{property.name}</h1><div className="detail-meta"><span><MapPin size={15}/>{property.location}, {property.area}</span><span><Star size={15} fill="currentColor"/>{property.rating} · {property.reviews} avis</span></div></div></div>
