@@ -181,7 +181,7 @@ export default function ListingsPage({ properties }: { properties: Property[] })
     && selectedRoomAccessibility.every((id) => p.features.includes(id))
   ).sort((a,b) => sort === "price" ? a.price-b.price : sort === "rating" ? b.rating-a.rating : 0), [properties, destination, guests, selectedTypes, priceRange, minBedrooms, minBathrooms, selectedAmenities, selectedReviewTiers, selectedCategories, selectedCities, selectedStayTypes, selectedBookingConditions, selectedAccessibility, selectedRoomAccessibility, sort]);
 
-  return <main className="listing-page"><div className="container"><div className="listing-intro"><span className="eyebrow">VOTRE PROCHAIN SÉJOUR</span><h1>Les logements <em>dans les Landes.</em></h1><p>Des adresses pour tous les styles d'escapade.</p></div>
+  return <main className="listing-page"><div className="container"><div className="listing-intro"><span className="eyebrow">VOTRE PROCHAIN SÉJOUR</span><h1>Les logements <em>en Nouvelle-Aquitaine.</em></h1><p>Des adresses pour tous les styles d'escapade.</p></div>
     <div className="listing-body">
       <aside className="listing-sidebar">
         <PriceRangeFilter properties={properties} bounds={priceBounds} value={priceRange} onChange={setPriceRange} />

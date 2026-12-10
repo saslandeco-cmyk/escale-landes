@@ -41,7 +41,7 @@ export default function SearchBar({ compact = false }: { compact?: boolean }) {
 
   return (
     <form className={`search-bar ${compact ? "search-compact" : ""}`} onSubmit={submit}>
-      <label className="search-field destination-field"><MapPin size={19}/><span><small>Destination</small><input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Où dans les Landes ?"/></span></label>
+      <label className="search-field destination-field"><MapPin size={19}/><span><small>Destination</small><input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Où en Nouvelle-Aquitaine ?"/></span></label>
       <label className="search-field"><CalendarDays size={18}/><span><small>Arrivée</small><input type="date" value={arrival} onChange={(e) => setArrival(e.target.value)}/></span></label>
       <label className="search-field"><CalendarDays size={18}/><span><small>Départ</small><input type="date" min={arrival || undefined} value={departure} onChange={(e) => setDeparture(e.target.value)}/></span></label>
       <div className="search-field guests-field" ref={occupancyRef}>

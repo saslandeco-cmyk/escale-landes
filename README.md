@@ -1,4 +1,4 @@
-# Landes Stays — plateforme de réservation dans les Landes
+# Landes Stays — plateforme de réservation en Nouvelle-Aquitaine
 
 Marketplace de réservation (type Booking.com) construite avec Next.js. Plusieurs hébergeurs peuvent créer un compte, publier leurs logements et gérer leurs réservations ; les voyageurs créent un compte pour réserver.
 

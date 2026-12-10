@@ -30,7 +30,7 @@ export default function HeaderClient({ session }: { session: SessionUser | null 
           ) : (
             <Link href="/connexion" className="favorites-link">Connexion</Link>
           )}
-          <Link href="/logements" className="host-button">Explorer les Landes</Link>
+          <Link href="/logements" className="host-button">Explorer la région</Link>
           <button className="mobile-menu" aria-label="Ouvrir le menu" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
         </div>
       </div>
