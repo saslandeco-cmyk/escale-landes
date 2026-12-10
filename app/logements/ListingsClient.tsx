@@ -20,9 +20,21 @@ const REVIEW_SCORE_TIERS = [
 
 const CATEGORY_STARS = [1, 2, 3, 4, 5];
 
+const GROUP_STAY_GUESTS_THRESHOLD = 6;
+
+const STAY_TYPE_OPTIONS = [
+  { id: "pets", label: "Animaux acceptés", match: (p: Property) => p.features.includes("Animaux acceptés") },
+  { id: "group", label: `Adapté aux groupes (${GROUP_STAY_GUESTS_THRESHOLD}+ voyageurs)`, match: (p: Property) => p.guests >= GROUP_STAY_GUESTS_THRESHOLD },
+];
+
 function matchesPopularFilter(property: Property, id: string) {
   if (id === TOP_RATED_ID) return property.rating >= TOP_RATED_THRESHOLD;
   return property.features.includes(id);
+}
+
+function matchesStayType(property: Property, id: string) {
+  const option = STAY_TYPE_OPTIONS.find((o) => o.id === id);
+  return option ? option.match(property) : true;
 }
 
 export default function ListingsPage({ properties }: { properties: Property[] }) {
@@ -35,6 +47,7 @@ export default function ListingsPage({ properties }: { properties: Property[] })
   const [selectedReviewTiers, setSelectedReviewTiers] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedCities, setSelectedCities] = useState<string[]>([]);
+  const [selectedStayTypes, setSelectedStayTypes] = useState<string[]>([]);
   const [minBedrooms, setMinBedrooms] = useState(0);
   const [minBathrooms, setMinBathrooms] = useState(0);
   const [sort, setSort] = useState("recommended");
@@ -94,6 +107,13 @@ export default function ListingsPage({ properties }: { properties: Property[] })
       .map(([label, count]): PopularFilterOption => ({ id: label, label, count }));
   }, [properties]);
 
+  const stayTypeOptions = useMemo(() =>
+    STAY_TYPE_OPTIONS.map(({ id, label, match }): PopularFilterOption => ({
+      id,
+      label,
+      count: properties.filter(match).length,
+    })), [properties]);
+
   function togglePopular(id: string) {
     setSelectedPopular((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
   }
@@ -118,6 +138,10 @@ export default function ListingsPage({ properties }: { properties: Property[] })
     setSelectedCities((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
   }
 
+  function toggleStayType(id: string) {
+    setSelectedStayTypes((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
+  }
+
   const filtered = useMemo(() => properties.filter((p) =>
     (!destination || `${p.location} ${p.area}`.toLowerCase().includes(destination.toLowerCase()))
     && p.guests >= guests
@@ -129,7 +153,8 @@ export default function ListingsPage({ properties }: { properties: Property[] })
     && (selectedReviewTiers.length === 0 || selectedReviewTiers.some((id) => p.rating >= Number(id)))
     && (selectedCategories.length === 0 || selectedCategories.some((id) => Math.round(p.rating) === Number(id)))
     && (selectedCities.length === 0 || selectedCities.includes(p.location))
-  ).sort((a,b) => sort === "price" ? a.price-b.price : sort === "rating" ? b.rating-a.rating : 0), [properties, destination, guests, selectedTypes, priceRange, minBedrooms, minBathrooms, selectedPopular, selectedAmenities, selectedReviewTiers, selectedCategories, selectedCities, sort]);
+    && selectedStayTypes.every((id) => matchesStayType(p, id))
+  ).sort((a,b) => sort === "price" ? a.price-b.price : sort === "rating" ? b.rating-a.rating : 0), [properties, destination, guests, selectedTypes, priceRange, minBedrooms, minBathrooms, selectedPopular, selectedAmenities, selectedReviewTiers, selectedCategories, selectedCities, selectedStayTypes, sort]);
 
   return <main className="listing-page"><div className="container"><div className="listing-intro"><span className="eyebrow">VOTRE PROCHAIN SÉJOUR</span><h1>Les logements <em>dans les Landes.</em></h1><p>Des adresses pour tous les styles d'escapade.</p></div>
     <div className="listing-body">
@@ -142,11 +167,12 @@ export default function ListingsPage({ properties }: { properties: Property[] })
         <PopularFiltersCard title="Note des commentaires" options={reviewScoreOptions} selected={selectedReviewTiers} onToggle={toggleReviewTier} />
         <PopularFiltersCard title="Catégorie" options={categoryOptions} selected={selectedCategories} onToggle={toggleCategory} />
         <PopularFiltersCard title="Ville" options={cityOptions} selected={selectedCities} onToggle={toggleCity} initialVisibleCount={5} />
+        <PopularFiltersCard title="Type de voyageurs" options={stayTypeOptions} selected={selectedStayTypes} onToggle={toggleStayType} />
       </aside>
       <div className="listing-main">
         <div className="listing-toolbar"><div className="filter-label"><SlidersHorizontal size={17}/> Affiner ma recherche</div><div className="filter-controls"><select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Trier les résultats"><option value="recommended">Recommandés</option><option value="price">Prix croissant</option><option value="rating">Meilleures notes</option></select></div></div>
         <div className="results-line"><strong>{filtered.length} hébergement{filtered.length > 1 ? "s" : ""}</strong>{destination && <span><MapPin size={14}/> Recherche : {destination}</span>}</div>
-        {filtered.length ? <div className="property-grid">{filtered.map((p) => <PropertyCard key={p.id} property={p}/>)}</div> : <div className="empty-state"><h2>Aucun logement trouvé</h2><p>Essayez d'élargir votre recherche ou d'augmenter le budget maximum.</p><button className="dark-button" onClick={() => {setSelectedTypes([]);setPriceRange(priceBounds);setSelectedPopular([]);setSelectedAmenities([]);setSelectedReviewTiers([]);setSelectedCategories([]);setSelectedCities([]);setMinBedrooms(0);setMinBathrooms(0);}}>Réinitialiser les filtres</button></div>}
+        {filtered.length ? <div className="property-grid">{filtered.map((p) => <PropertyCard key={p.id} property={p}/>)}</div> : <div className="empty-state"><h2>Aucun logement trouvé</h2><p>Essayez d'élargir votre recherche ou d'augmenter le budget maximum.</p><button className="dark-button" onClick={() => {setSelectedTypes([]);setPriceRange(priceBounds);setSelectedPopular([]);setSelectedAmenities([]);setSelectedReviewTiers([]);setSelectedCategories([]);setSelectedCities([]);setSelectedStayTypes([]);setMinBedrooms(0);setMinBathrooms(0);}}>Réinitialiser les filtres</button></div>}
       </div>
     </div>
   </div></main>;
