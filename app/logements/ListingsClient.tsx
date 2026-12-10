@@ -54,11 +54,11 @@ export default function ListingsPage({ properties }: { properties: Property[] })
   const [selectedReviewTiers, setSelectedReviewTiers] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedCities, setSelectedCities] = useState<string[]>([]);
-  const [selectedStayTypes, setSelectedStayTypes] = useState<string[]>([]);
+  const [selectedStayTypes, setSelectedStayTypes] = useState<string[]>(() => (params.get("animal") === "1" ? ["pets"] : []));
   const [selectedBookingConditions, setSelectedBookingConditions] = useState<string[]>([]);
   const [selectedAccessibility, setSelectedAccessibility] = useState<string[]>([]);
   const [selectedRoomAccessibility, setSelectedRoomAccessibility] = useState<string[]>([]);
-  const [minBedrooms, setMinBedrooms] = useState(0);
+  const [minBedrooms, setMinBedrooms] = useState(() => Number(params.get("chambres")) || 0);
   const [minBathrooms, setMinBathrooms] = useState(0);
   const [sort, setSort] = useState("recommended");
   const destination = params.get("destination") || "";
