@@ -11,6 +11,13 @@ import type { Property } from "@/lib/types";
 const TOP_RATED_ID = "__top_rated__";
 const TOP_RATED_THRESHOLD = 4.9;
 
+const REVIEW_SCORE_TIERS = [
+  { threshold: 4.5, label: "Exceptionnel : 4.5+" },
+  { threshold: 4, label: "Très bien : 4+" },
+  { threshold: 3.5, label: "Bien : 3.5+" },
+  { threshold: 3, label: "Correct : 3+" },
+];
+
 function matchesPopularFilter(property: Property, id: string) {
   if (id === TOP_RATED_ID) return property.rating >= TOP_RATED_THRESHOLD;
   return property.features.includes(id);
@@ -23,6 +30,7 @@ export default function ListingsPage({ properties }: { properties: Property[] })
   const [selectedPopular, setSelectedPopular] = useState<string[]>([]);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedReviewTiers, setSelectedReviewTiers] = useState<string[]>([]);
   const [minBedrooms, setMinBedrooms] = useState(0);
   const [minBathrooms, setMinBathrooms] = useState(0);
   const [sort, setSort] = useState("recommended");
@@ -60,6 +68,13 @@ export default function ListingsPage({ properties }: { properties: Property[] })
       .map(([label, count]): PopularFilterOption => ({ id: label, label, count }));
   }, [properties]);
 
+  const reviewScoreOptions = useMemo(() =>
+    REVIEW_SCORE_TIERS.map(({ threshold, label }): PopularFilterOption => ({
+      id: String(threshold),
+      label,
+      count: properties.filter((p) => p.rating >= threshold).length,
+    })), [properties]);
+
   function togglePopular(id: string) {
     setSelectedPopular((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
   }
@@ -72,6 +87,10 @@ export default function ListingsPage({ properties }: { properties: Property[] })
     setSelectedTypes((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
   }
 
+  function toggleReviewTier(id: string) {
+    setSelectedReviewTiers((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
+  }
+
   const filtered = useMemo(() => properties.filter((p) =>
     (!destination || `${p.location} ${p.area}`.toLowerCase().includes(destination.toLowerCase()))
     && p.guests >= guests
@@ -80,7 +99,8 @@ export default function ListingsPage({ properties }: { properties: Property[] })
     && p.bedrooms >= minBedrooms && p.bathrooms >= minBathrooms
     && selectedPopular.every((id) => matchesPopularFilter(p, id))
     && selectedAmenities.every((id) => p.features.includes(id))
-  ).sort((a,b) => sort === "price" ? a.price-b.price : sort === "rating" ? b.rating-a.rating : 0), [properties, destination, guests, selectedTypes, priceRange, minBedrooms, minBathrooms, selectedPopular, selectedAmenities, sort]);
+    && (selectedReviewTiers.length === 0 || selectedReviewTiers.some((id) => p.rating >= Number(id)))
+  ).sort((a,b) => sort === "price" ? a.price-b.price : sort === "rating" ? b.rating-a.rating : 0), [properties, destination, guests, selectedTypes, priceRange, minBedrooms, minBathrooms, selectedPopular, selectedAmenities, selectedReviewTiers, sort]);
 
   return <main className="listing-page"><div className="container"><div className="listing-intro"><span className="eyebrow">VOTRE PROCHAIN SÉJOUR</span><h1>Les logements <em>dans les Landes.</em></h1><p>Des adresses pour tous les styles d'escapade.</p></div>
     <div className="listing-body">
@@ -90,11 +110,12 @@ export default function ListingsPage({ properties }: { properties: Property[] })
         <PopularFiltersCard title="Type d'établissement" options={typeOptions} selected={selectedTypes} onToggle={toggleType} />
         <RoomsFilterCard bedrooms={minBedrooms} bathrooms={minBathrooms} bedroomsMax={bedroomsMax} bathroomsMax={bathroomsMax} onChangeBedrooms={setMinBedrooms} onChangeBathrooms={setMinBathrooms} />
         <PopularFiltersCard title="Équipements" options={amenityOptions} selected={selectedAmenities} onToggle={toggleAmenity} initialVisibleCount={5} />
+        <PopularFiltersCard title="Note des commentaires" options={reviewScoreOptions} selected={selectedReviewTiers} onToggle={toggleReviewTier} />
       </aside>
       <div className="listing-main">
         <div className="listing-toolbar"><div className="filter-label"><SlidersHorizontal size={17}/> Affiner ma recherche</div><div className="filter-controls"><select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Trier les résultats"><option value="recommended">Recommandés</option><option value="price">Prix croissant</option><option value="rating">Meilleures notes</option></select></div></div>
         <div className="results-line"><strong>{filtered.length} hébergement{filtered.length > 1 ? "s" : ""}</strong>{destination && <span><MapPin size={14}/> Recherche : {destination}</span>}</div>
-        {filtered.length ? <div className="property-grid">{filtered.map((p) => <PropertyCard key={p.id} property={p}/>)}</div> : <div className="empty-state"><h2>Aucun logement trouvé</h2><p>Essayez d'élargir votre recherche ou d'augmenter le budget maximum.</p><button className="dark-button" onClick={() => {setSelectedTypes([]);setPriceRange(priceBounds);setSelectedPopular([]);setSelectedAmenities([]);setMinBedrooms(0);setMinBathrooms(0);}}>Réinitialiser les filtres</button></div>}
+        {filtered.length ? <div className="property-grid">{filtered.map((p) => <PropertyCard key={p.id} property={p}/>)}</div> : <div className="empty-state"><h2>Aucun logement trouvé</h2><p>Essayez d'élargir votre recherche ou d'augmenter le budget maximum.</p><button className="dark-button" onClick={() => {setSelectedTypes([]);setPriceRange(priceBounds);setSelectedPopular([]);setSelectedAmenities([]);setSelectedReviewTiers([]);setMinBedrooms(0);setMinBathrooms(0);}}>Réinitialiser les filtres</button></div>}
       </div>
     </div>
   </div></main>;
