@@ -14,11 +14,11 @@ Marketplace de réservation (type Booking.com) construite avec Next.js. Plusieur
 - Interface responsive et navigation mobile.
 
 ## Installation
-Prérequis : Node.js 20.9+, npm, et une base PostgreSQL (voir ci-dessous).
+Prérequis : Node.js 20.9+, npm, une base PostgreSQL et un espace de stockage Vercel Blob (voir ci-dessous).
 
 ```bash
 npm install
-cp .env.example .env   # renseigner DATABASE_URL et AUTH_SECRET
+cp .env.example .env   # renseigner DATABASE_URL, AUTH_SECRET et BLOB_READ_WRITE_TOKEN
 npm run db:push
 npm run db:seed
 npm run dev
@@ -45,6 +45,13 @@ Le projet utilise PostgreSQL via Prisma (driver adapter `@prisma/adapter-pg`). V
 
 - `npm run db:push` : applique le schéma `prisma/schema.prisma` à la base.
 - `npm run db:seed` : (ré)initialise les comptes et logements de démonstration.
+
+## Photos des logements (Vercel Blob)
+Les hôtes téléversent leurs photos (photo principale + galerie, 15 maximum) directement depuis `/hote`, stockées via Vercel Blob (`@vercel/blob`).
+
+**Sur Vercel** : onglet *Storage* du projet → *Create Database* → *Blob*. Vercel ajoute automatiquement la variable `BLOB_READ_WRITE_TOKEN`.
+
+**En local** : copier cette même valeur dans `.env` (`BLOB_READ_WRITE_TOKEN=...`).
 
 ## Important avant mise en production
 Le paiement reste simulé : une réservation crée une demande "en attente", confirmée manuellement par l'hôte — aucun débit n'est effectué.
