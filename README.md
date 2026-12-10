@@ -9,6 +9,7 @@ Marketplace de réservation (type Booking.com) construite avec Next.js. Plusieur
 - Comptes voyageur et hôte (inscription/connexion par email + mot de passe, session sécurisée).
 - Réservation réelle : un voyageur connecté envoie une demande, stockée en base avec le statut "en attente", "confirmée" ou "refusée".
 - Espace hôte (`/hote`) : gestion des logements (création, modification) et des réservations reçues (confirmer/refuser).
+- Synchronisation calendrier iCal (export + import Beds24/Airbnb/Booking.com) pour éviter les doubles réservations entre plateformes.
 - Espace voyageur (`/compte`) : historique des réservations, annulation d'une demande en attente.
 - Favoris côté navigateur (localStorage).
 - Interface responsive et navigation mobile.
@@ -53,12 +54,19 @@ Les hôtes téléversent leurs photos (photo principale + galerie, 15 maximum) d
 
 **En local** : copier cette même valeur dans `.env` (`BLOB_READ_WRITE_TOKEN=...`).
 
+## Synchronisation calendrier (iCal, Beds24, Airbnb, Booking.com)
+Chaque logement expose une URL d'export iCal (`/api/ical/{id}`, visible et copiable depuis la page de modification du logement dans `/hote`) listant ses réservations en attente/confirmées. À coller dans les réglages d'import iCal de Beds24, Airbnb ou Booking.com pour qu'ils bloquent ces dates automatiquement.
+
+Dans l'autre sens, l'hôte peut coller des URLs d'export iCal externes (une par ligne) sur cette même page : un bouton "Synchroniser maintenant" récupère immédiatement ces calendriers et bloque les dates correspondantes sur Escale Landes (overlap vérifié aussi bien côté formulaire que côté serveur).
+
+Une synchronisation automatique tourne aussi en tâche de fond via un cron Vercel (`vercel.json`, tous les jours à 4h) qui appelle `/api/ical/sync` pour tous les logements ayant des URLs importées. En option, définir `CRON_SECRET` (même valeur côté Vercel et dans l'en-tête `Authorization: Bearer ...`) pour protéger cette route contre les appels non désirés.
+
 ## Important avant mise en production
 Le paiement reste simulé : une réservation crée une demande "en attente", confirmée manuellement par l'hôte — aucun débit n'est effectué.
 
 Pour une mise en production, prévoir ensuite :
 1. Paiements Stripe Connect si plusieurs hébergeurs encaissent directement.
-2. Calendriers synchronisés (iCal/API), règles d'annulation et gestion des cautions.
+2. Règles d'annulation et gestion des cautions.
 3. Emails transactionnels, modération des annonces, back-office admin.
 4. RGPD, CGV, médiation, assurance, fiscalité et conformité des paiements.
 

@@ -48,9 +48,24 @@ model Property {
   description String
   features    String
   freeCancellation Boolean @default(false)
+  icalImportUrls String @default("[]")
   badge       String?
   createdAt   DateTime  @default(now())
   bookings    Booking[]
+  externalBlocks ExternalBlock[]
+}
+
+model ExternalBlock {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+  source     String
+  uid        String
+  checkIn    DateTime
+  checkOut   DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([propertyId, source, uid])
 }
 
 model Booking {
