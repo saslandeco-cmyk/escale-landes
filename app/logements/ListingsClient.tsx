@@ -17,14 +17,13 @@ function matchesPopularFilter(property: Property, id: string) {
 
 export default function ListingsPage({ properties }: { properties: Property[] }) {
   const params = useSearchParams();
-  const [type, setType] = useState("Tous");
   const priceBounds = useMemo(() => computePriceBounds(properties), [properties]);
   const [priceRange, setPriceRange] = useState<[number, number]>(priceBounds);
   const [selectedPopular, setSelectedPopular] = useState<string[]>([]);
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [sort, setSort] = useState("recommended");
   const destination = params.get("destination") || "";
   const guests = Number(params.get("voyageurs") || 1);
-  const types = ["Tous", ...Array.from(new Set(properties.map((p) => p.type)))];
 
   const popularOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -39,28 +38,41 @@ export default function ListingsPage({ properties }: { properties: Property[] })
     return [...options, ...topFeatures];
   }, [properties]);
 
+  const typeOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    properties.forEach((p) => counts.set(p.type, (counts.get(p.type) || 0) + 1));
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([label, count]): PopularFilterOption => ({ id: label, label, count }));
+  }, [properties]);
+
   function togglePopular(id: string) {
     setSelectedPopular((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
+  }
+
+  function toggleType(id: string) {
+    setSelectedTypes((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
   }
 
   const filtered = useMemo(() => properties.filter((p) =>
     (!destination || `${p.location} ${p.area}`.toLowerCase().includes(destination.toLowerCase()))
     && p.guests >= guests
-    && (type === "Tous" || p.type === type)
+    && (selectedTypes.length === 0 || selectedTypes.includes(p.type))
     && p.price >= priceRange[0] && p.price <= priceRange[1]
     && selectedPopular.every((id) => matchesPopularFilter(p, id))
-  ).sort((a,b) => sort === "price" ? a.price-b.price : sort === "rating" ? b.rating-a.rating : 0), [properties, destination, guests, type, priceRange, selectedPopular, sort]);
+  ).sort((a,b) => sort === "price" ? a.price-b.price : sort === "rating" ? b.rating-a.rating : 0), [properties, destination, guests, selectedTypes, priceRange, selectedPopular, sort]);
 
   return <main className="listing-page"><div className="container"><div className="listing-intro"><span className="eyebrow">VOTRE PROCHAIN SÉJOUR</span><h1>Les logements <em>dans les Landes.</em></h1><p>Des adresses pour tous les styles d'escapade.</p></div>
     <div className="listing-body">
       <aside className="listing-sidebar">
         <PriceRangeFilter properties={properties} bounds={priceBounds} value={priceRange} onChange={setPriceRange} />
         <PopularFiltersCard options={popularOptions} selected={selectedPopular} onToggle={togglePopular} />
+        <PopularFiltersCard title="Type d'établissement" options={typeOptions} selected={selectedTypes} onToggle={toggleType} />
       </aside>
       <div className="listing-main">
-        <div className="listing-toolbar"><div className="filter-label"><SlidersHorizontal size={17}/> Affiner ma recherche</div><div className="filter-controls"><select value={type} onChange={(e) => setType(e.target.value)} aria-label="Type de logement">{types.map((t) => <option key={t}>{t}</option>)}</select><select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Trier les résultats"><option value="recommended">Recommandés</option><option value="price">Prix croissant</option><option value="rating">Meilleures notes</option></select></div></div>
+        <div className="listing-toolbar"><div className="filter-label"><SlidersHorizontal size={17}/> Affiner ma recherche</div><div className="filter-controls"><select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Trier les résultats"><option value="recommended">Recommandés</option><option value="price">Prix croissant</option><option value="rating">Meilleures notes</option></select></div></div>
         <div className="results-line"><strong>{filtered.length} hébergement{filtered.length > 1 ? "s" : ""}</strong>{destination && <span><MapPin size={14}/> Recherche : {destination}</span>}</div>
-        {filtered.length ? <div className="property-grid">{filtered.map((p) => <PropertyCard key={p.id} property={p}/>)}</div> : <div className="empty-state"><h2>Aucun logement trouvé</h2><p>Essayez d'élargir votre recherche ou d'augmenter le budget maximum.</p><button className="dark-button" onClick={() => {setType("Tous");setPriceRange(priceBounds);setSelectedPopular([]);}}>Réinitialiser les filtres</button></div>}
+        {filtered.length ? <div className="property-grid">{filtered.map((p) => <PropertyCard key={p.id} property={p}/>)}</div> : <div className="empty-state"><h2>Aucun logement trouvé</h2><p>Essayez d'élargir votre recherche ou d'augmenter le budget maximum.</p><button className="dark-button" onClick={() => {setSelectedTypes([]);setPriceRange(priceBounds);setSelectedPopular([]);}}>Réinitialiser les filtres</button></div>}
       </div>
     </div>
   </div></main>;
