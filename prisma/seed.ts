@@ -11,7 +11,7 @@ const DEMO_PASSWORD = "motdepasse123";
 const demoProperties = [
   {
     slug: "cabane-lac-biscarrosse", name: "Cabane perchée au bord du lac",
-    location: "Biscarrosse", area: "Nord des Landes", type: "Cabane insolite", price: 148,
+    location: "Biscarrosse", area: "Nord des Landes", type: "Logement insolite", price: 148,
     rating: 4.96, reviews: 84, guests: 2, bedrooms: 1, bathrooms: 1,
     image: "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1200&q=85",
     gallery: [
@@ -116,7 +116,7 @@ async function main() {
   for (const property of demoProperties) {
     const row = await prisma.property.upsert({
       where: { slug: property.slug },
-      update: { freeCancellation: property.freeCancellation, features: JSON.stringify(property.features) },
+      update: { freeCancellation: property.freeCancellation, features: JSON.stringify(property.features), type: property.type },
       create: {
         hostId: host.id,
         slug: property.slug,

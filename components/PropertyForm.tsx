@@ -6,6 +6,22 @@ import type { PropertyFormState } from "@/app/hote/actions";
 
 const MAX_GALLERY_PHOTOS = 15;
 
+const PROPERTY_TYPES = [
+  "Villa",
+  "Appartement",
+  "Gîte",
+  "Maison",
+  "Tiny house",
+  "Lodge",
+  "Camping",
+  "Hôtel",
+  "Chalet",
+  "Village vacances",
+  "Chambres d'hôtes",
+  "Maison d'hôtes",
+  "Logement insolite",
+];
+
 export default function PropertyForm({
   action,
   property,
@@ -57,7 +73,7 @@ export default function PropertyForm({
         <label className="auth-field"><span>Secteur</span><input type="text" name="area" required defaultValue={property?.area} /></label>
       </div>
       <div className="dashboard-form-row">
-        <label className="auth-field"><span>Type de logement</span><input type="text" name="type" required defaultValue={property?.type} placeholder="Villa, Gîte, Appartement…" /></label>
+        <label className="auth-field"><span>Type de logement</span><select name="type" required defaultValue={property?.type ?? ""}><option value="" disabled>Sélectionner un type</option>{PROPERTY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}</select></label>
         <label className="auth-field"><span>Badge (optionnel)</span><input type="text" name="badge" defaultValue={property?.badge} placeholder="Coup de cœur" /></label>
       </div>
       <div className="dashboard-form-row dashboard-form-row-4">
