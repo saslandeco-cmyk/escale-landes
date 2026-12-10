@@ -27,6 +27,13 @@ const STAY_TYPE_OPTIONS = [
   { id: "group", label: `Adapté aux groupes (${GROUP_STAY_GUESTS_THRESHOLD}+ voyageurs)`, match: (p: Property) => p.guests >= GROUP_STAY_GUESTS_THRESHOLD },
 ];
 
+const ACCESSIBILITY_FEATURES = [
+  "Accès de plain-pied",
+  "Toilettes surélevées",
+  "Toilettes avec barres d'appui",
+  "Lavabo bas adapté aux personnes à mobilité réduite",
+];
+
 function matchesPopularFilter(property: Property, id: string) {
   if (id === TOP_RATED_ID) return property.rating >= TOP_RATED_THRESHOLD;
   return property.features.includes(id);
@@ -49,6 +56,7 @@ export default function ListingsPage({ properties }: { properties: Property[] })
   const [selectedCities, setSelectedCities] = useState<string[]>([]);
   const [selectedStayTypes, setSelectedStayTypes] = useState<string[]>([]);
   const [selectedBookingConditions, setSelectedBookingConditions] = useState<string[]>([]);
+  const [selectedAccessibility, setSelectedAccessibility] = useState<string[]>([]);
   const [minBedrooms, setMinBedrooms] = useState(0);
   const [minBathrooms, setMinBathrooms] = useState(0);
   const [sort, setSort] = useState("recommended");
@@ -119,6 +127,13 @@ export default function ListingsPage({ properties }: { properties: Property[] })
     { id: "free_cancellation", label: "Annulation gratuite", count: properties.filter((p) => p.freeCancellation).length },
   ], [properties]);
 
+  const accessibilityOptions = useMemo((): PopularFilterOption[] =>
+    ACCESSIBILITY_FEATURES.map((label) => ({
+      id: label,
+      label,
+      count: properties.filter((p) => p.features.includes(label)).length,
+    })), [properties]);
+
   function togglePopular(id: string) {
     setSelectedPopular((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
   }
@@ -151,6 +166,10 @@ export default function ListingsPage({ properties }: { properties: Property[] })
     setSelectedBookingConditions((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
   }
 
+  function toggleAccessibility(id: string) {
+    setSelectedAccessibility((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id]));
+  }
+
   const filtered = useMemo(() => properties.filter((p) =>
     (!destination || `${p.location} ${p.area}`.toLowerCase().includes(destination.toLowerCase()))
     && p.guests >= guests
@@ -164,7 +183,8 @@ export default function ListingsPage({ properties }: { properties: Property[] })
     && (selectedCities.length === 0 || selectedCities.includes(p.location))
     && selectedStayTypes.every((id) => matchesStayType(p, id))
     && (!selectedBookingConditions.includes("free_cancellation") || p.freeCancellation)
-  ).sort((a,b) => sort === "price" ? a.price-b.price : sort === "rating" ? b.rating-a.rating : 0), [properties, destination, guests, selectedTypes, priceRange, minBedrooms, minBathrooms, selectedPopular, selectedAmenities, selectedReviewTiers, selectedCategories, selectedCities, selectedStayTypes, selectedBookingConditions, sort]);
+    && selectedAccessibility.every((id) => p.features.includes(id))
+  ).sort((a,b) => sort === "price" ? a.price-b.price : sort === "rating" ? b.rating-a.rating : 0), [properties, destination, guests, selectedTypes, priceRange, minBedrooms, minBathrooms, selectedPopular, selectedAmenities, selectedReviewTiers, selectedCategories, selectedCities, selectedStayTypes, selectedBookingConditions, selectedAccessibility, sort]);
 
   return <main className="listing-page"><div className="container"><div className="listing-intro"><span className="eyebrow">VOTRE PROCHAIN SÉJOUR</span><h1>Les logements <em>dans les Landes.</em></h1><p>Des adresses pour tous les styles d'escapade.</p></div>
     <div className="listing-body">
@@ -179,11 +199,12 @@ export default function ListingsPage({ properties }: { properties: Property[] })
         <PopularFiltersCard title="Ville" options={cityOptions} selected={selectedCities} onToggle={toggleCity} initialVisibleCount={5} />
         <PopularFiltersCard title="Type de voyageurs" options={stayTypeOptions} selected={selectedStayTypes} onToggle={toggleStayType} />
         <PopularFiltersCard title="Conditions de réservation" options={bookingConditionOptions} selected={selectedBookingConditions} onToggle={toggleBookingCondition} />
+        <PopularFiltersCard title="Accessibilité de l'établissement" options={accessibilityOptions} selected={selectedAccessibility} onToggle={toggleAccessibility} />
       </aside>
       <div className="listing-main">
         <div className="listing-toolbar"><div className="filter-label"><SlidersHorizontal size={17}/> Affiner ma recherche</div><div className="filter-controls"><select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Trier les résultats"><option value="recommended">Recommandés</option><option value="price">Prix croissant</option><option value="rating">Meilleures notes</option></select></div></div>
         <div className="results-line"><strong>{filtered.length} hébergement{filtered.length > 1 ? "s" : ""}</strong>{destination && <span><MapPin size={14}/> Recherche : {destination}</span>}</div>
-        {filtered.length ? <div className="property-grid">{filtered.map((p) => <PropertyCard key={p.id} property={p}/>)}</div> : <div className="empty-state"><h2>Aucun logement trouvé</h2><p>Essayez d'élargir votre recherche ou d'augmenter le budget maximum.</p><button className="dark-button" onClick={() => {setSelectedTypes([]);setPriceRange(priceBounds);setSelectedPopular([]);setSelectedAmenities([]);setSelectedReviewTiers([]);setSelectedCategories([]);setSelectedCities([]);setSelectedStayTypes([]);setSelectedBookingConditions([]);setMinBedrooms(0);setMinBathrooms(0);}}>Réinitialiser les filtres</button></div>}
+        {filtered.length ? <div className="property-grid">{filtered.map((p) => <PropertyCard key={p.id} property={p}/>)}</div> : <div className="empty-state"><h2>Aucun logement trouvé</h2><p>Essayez d'élargir votre recherche ou d'augmenter le budget maximum.</p><button className="dark-button" onClick={() => {setSelectedTypes([]);setPriceRange(priceBounds);setSelectedPopular([]);setSelectedAmenities([]);setSelectedReviewTiers([]);setSelectedCategories([]);setSelectedCities([]);setSelectedStayTypes([]);setSelectedBookingConditions([]);setSelectedAccessibility([]);setMinBedrooms(0);setMinBathrooms(0);}}>Réinitialiser les filtres</button></div>}
       </div>
     </div>
   </div></main>;

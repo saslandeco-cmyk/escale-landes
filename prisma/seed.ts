@@ -63,7 +63,7 @@ const demoProperties = [
       "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=85",
     ],
     description: "Un gîte indépendant dans un environnement paisible, parfait pour découvrir les villages, les marchés et la campagne landaise.",
-    features: ["Piscine partagée", "Jardin", "Climatisation", "Cuisine équipée", "Parking"],
+    features: ["Piscine partagée", "Jardin", "Climatisation", "Cuisine équipée", "Parking", "Accès de plain-pied", "Toilettes surélevées"],
     freeCancellation: true,
     badge: null,
   },
@@ -91,7 +91,7 @@ const demoProperties = [
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
     ],
     description: "Posez vos valises dans cet appartement lumineux à proximité du port, des restaurants et des plages de Capbreton.",
-    features: ["Balcon", "Vue port", "Wifi", "Cuisine équipée", "Ascenseur"],
+    features: ["Balcon", "Vue port", "Wifi", "Cuisine équipée", "Ascenseur", "Lavabo bas adapté aux personnes à mobilité réduite", "Toilettes avec barres d'appui"],
     freeCancellation: false,
     badge: null,
   },
@@ -116,7 +116,7 @@ async function main() {
   for (const property of demoProperties) {
     const row = await prisma.property.upsert({
       where: { slug: property.slug },
-      update: { freeCancellation: property.freeCancellation },
+      update: { freeCancellation: property.freeCancellation, features: JSON.stringify(property.features) },
       create: {
         hostId: host.id,
         slug: property.slug,
