@@ -19,8 +19,8 @@ const demoProperties = [
       "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1000&q=85",
       "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1000&q=85",
     ],
-    description: "Une parenthèse à deux, entre pins et eau claire. Cette cabane chaleureuse invite à ralentir, profiter de la terrasse et retrouver le plaisir des choses simples.",
-    features: ["Vue sur la nature", "Terrasse privée", "Cuisine équipée", "Parking gratuit", "Linge fourni"],
+    description: "Une parenthèse à deux, entre pins et eau claire. Cette cabane chaleureuse invite à ralentir, profiter du spa extérieur et retrouver le plaisir des choses simples.",
+    features: ["Vue sur la nature", "Terrasse privée", "Spa privé", "Cuisine équipée", "Parking gratuit", "Linge fourni"],
     freeCancellation: true,
     badge: "Coup de cœur",
   },
@@ -34,8 +34,8 @@ const demoProperties = [
       "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85",
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
     ],
-    description: "Une maison contemporaine pensée pour les séjours en famille ou entre amis, avec de beaux espaces de vie et les plages accessibles à vélo.",
-    features: ["Piscine", "Jardin", "Wifi rapide", "Cuisine équipée", "Vélos disponibles", "Siège de douche", "Baignoire avec barre d'appui"],
+    description: "Une maison contemporaine pensée pour les séjours en famille ou entre amis, avec piscine et spa privés, et les plages accessibles à vélo.",
+    features: ["Piscine privée", "Spa privé", "Jardin", "Wifi rapide", "Cuisine équipée", "Vélos disponibles", "Siège de douche", "Baignoire avec barre d'appui"],
     freeCancellation: true,
     badge: "Très demandé",
   },
@@ -83,7 +83,7 @@ const demoProperties = [
   },
   {
     slug: "appartement-capbreton-port", name: "Appartement avec vue sur le port",
-    location: "Capbreton", area: "Côte landaise", type: "Appartement", price: 174,
+    location: "Capbreton", area: "Côte landaise", type: "Gîte", price: 174,
     rating: 4.92, reviews: 92, guests: 4, bedrooms: 2, bathrooms: 1,
     image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85",
     gallery: [
@@ -105,14 +105,14 @@ const demoProperties = [
       "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=85",
       "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=85",
     ],
-    description: "Une maison de maître entourée de vignes, à deux pas des grands châteaux du Médoc et à 30 minutes de Bordeaux.",
-    features: ["Piscine", "Jardin", "Cave à vin", "Cuisine équipée", "Parking", "Wifi"],
+    description: "Une maison de maître entourée de vignes, avec piscine et spa privés, à deux pas des grands châteaux du Médoc et à 30 minutes de Bordeaux.",
+    features: ["Piscine privée", "Spa privé", "Jardin", "Cave à vin", "Cuisine équipée", "Parking", "Wifi"],
     freeCancellation: true,
     badge: "Coup de cœur",
   },
   {
     slug: "appartement-la-rochelle-port", name: "Appartement face au Vieux-Port",
-    location: "La Rochelle", area: "Charente-Maritime", type: "Appartement", price: 156,
+    location: "La Rochelle", area: "Charente-Maritime", type: "Gîte", price: 156,
     rating: 4.87, reviews: 104, guests: 4, bedrooms: 2, bathrooms: 1,
     image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85",
     gallery: [
@@ -135,8 +135,8 @@ const demoProperties = [
       "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85",
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
     ],
-    description: "Une villa au style basque authentique, avec vue sur l'océan, à quelques minutes des plages de Biarritz et de ses spots de surf.",
-    features: ["Vue mer", "Piscine", "Terrasse privée", "Parking", "Wifi rapide"],
+    description: "Une villa au style basque authentique, avec piscine et spa privés face à l'océan, à quelques minutes des plages de Biarritz et de ses spots de surf.",
+    features: ["Vue mer", "Piscine privée", "Spa privé", "Terrasse privée", "Parking", "Wifi rapide"],
     freeCancellation: true,
     badge: "Très demandé",
   },
@@ -176,7 +176,7 @@ async function main() {
   for (const property of demoProperties) {
     const row = await prisma.property.upsert({
       where: { slug: property.slug },
-      update: { freeCancellation: property.freeCancellation, features: JSON.stringify(property.features), type: property.type },
+      update: { freeCancellation: property.freeCancellation, features: JSON.stringify(property.features), type: property.type, description: property.description },
       create: {
         hostId: host.id,
         slug: property.slug,

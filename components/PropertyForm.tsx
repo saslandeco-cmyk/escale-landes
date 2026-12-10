@@ -7,19 +7,15 @@ import type { PropertyFormState } from "@/app/hote/actions";
 const MAX_GALLERY_PHOTOS = 15;
 
 const PROPERTY_TYPES = [
-  "Villa",
-  "Appartement",
+  "Logement insolite",
   "Gîte",
+  "Villa",
   "Maison",
   "Tiny house",
   "Lodge",
-  "Camping",
-  "Hôtel",
   "Chalet",
-  "Village vacances",
   "Chambres d'hôtes",
   "Maison d'hôtes",
-  "Logement insolite",
 ];
 
 export default function PropertyForm({
