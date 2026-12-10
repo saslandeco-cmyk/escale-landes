@@ -33,6 +33,7 @@ export default function PropertyForm({
       <label className="auth-field"><span>Photo principale (URL)</span><input type="url" name="image" required defaultValue={property?.image} /></label>
       <label className="auth-field"><span>Galerie (une URL par ligne, optionnel)</span><textarea name="gallery" rows={3} defaultValue={property?.gallery.join("\n")} /></label>
       <label className="auth-field"><span>Équipements (séparés par des virgules)</span><input type="text" name="features" defaultValue={property?.features.join(", ")} placeholder="Piscine, Wifi, Parking…" /></label>
+      <label className="form-checkbox-row"><input type="checkbox" name="freeCancellation" defaultChecked={property?.freeCancellation} /> <span>Annulation gratuite proposée aux voyageurs</span></label>
       {state?.error && <p className="booking-hint auth-error">{state.error}</p>}
       <button type="submit" className="dark-button auth-submit" disabled={isPending}>{isPending ? "Enregistrement…" : property ? "Enregistrer les modifications" : "Publier le logement"}</button>
     </form>

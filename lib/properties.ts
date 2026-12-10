@@ -23,6 +23,7 @@ function mapProperty(row: PrismaProperty): Property {
     gallery: JSON.parse(row.gallery) as string[],
     description: row.description,
     features: JSON.parse(row.features) as string[],
+    freeCancellation: row.freeCancellation,
     badge: row.badge ?? undefined,
     hostId: row.hostId,
   };

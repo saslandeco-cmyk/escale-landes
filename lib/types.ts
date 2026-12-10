@@ -15,6 +15,7 @@ export type Property = {
   gallery: string[];
   description: string;
   features: string[];
+  freeCancellation: boolean;
   badge?: string;
   hostId: string;
 };

@@ -28,6 +28,7 @@ function readPropertyFields(formData: FormData) {
   const galleryRaw = String(formData.get("gallery") || "");
   const featuresRaw = String(formData.get("features") || "");
   const badge = String(formData.get("badge") || "").trim();
+  const freeCancellation = formData.get("freeCancellation") === "on";
 
   const gallery = galleryRaw.split("\n").map((s) => s.trim()).filter(Boolean);
   const features = featuresRaw.split(",").map((s) => s.trim()).filter(Boolean);
@@ -44,7 +45,7 @@ function readPropertyFields(formData: FormData) {
     data: {
       name, location, area, type, price, guests, bedrooms, bathrooms, description,
       image, gallery: gallery.length ? gallery : [image],
-      features, badge: badge || null,
+      features, freeCancellation, badge: badge || null,
     },
   };
 }
@@ -78,6 +79,7 @@ export async function createProperty(_prevState: PropertyFormState, formData: Fo
       image: parsed.data.image,
       gallery: JSON.stringify(parsed.data.gallery),
       features: JSON.stringify(parsed.data.features),
+      freeCancellation: parsed.data.freeCancellation,
       badge: parsed.data.badge,
     },
   });
@@ -111,6 +113,7 @@ export async function updateProperty(_prevState: PropertyFormState, formData: Fo
       image: parsed.data.image,
       gallery: JSON.stringify(parsed.data.gallery),
       features: JSON.stringify(parsed.data.features),
+      freeCancellation: parsed.data.freeCancellation,
       badge: parsed.data.badge,
     },
   });

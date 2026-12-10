@@ -21,6 +21,7 @@ const demoProperties = [
     ],
     description: "Une parenthèse à deux, entre pins et eau claire. Cette cabane chaleureuse invite à ralentir, profiter de la terrasse et retrouver le plaisir des choses simples.",
     features: ["Vue sur la nature", "Terrasse privée", "Cuisine équipée", "Parking gratuit", "Linge fourni"],
+    freeCancellation: true,
     badge: "Coup de cœur",
   },
   {
@@ -35,6 +36,7 @@ const demoProperties = [
     ],
     description: "Une maison contemporaine pensée pour les séjours en famille ou entre amis, avec de beaux espaces de vie et les plages accessibles à vélo.",
     features: ["Piscine", "Jardin", "Wifi rapide", "Cuisine équipée", "Vélos disponibles"],
+    freeCancellation: true,
     badge: "Très demandé",
   },
   {
@@ -48,6 +50,7 @@ const demoProperties = [
     ],
     description: "Au milieu des pins, profitez d'une maison confortable avec jardin, idéale pour explorer la réserve du courant d'Huchet et les plages voisines.",
     features: ["Jardin clos", "Barbecue", "Wifi", "Parking", "Proche pistes cyclables"],
+    freeCancellation: false,
     badge: null,
   },
   {
@@ -61,6 +64,7 @@ const demoProperties = [
     ],
     description: "Un gîte indépendant dans un environnement paisible, parfait pour découvrir les villages, les marchés et la campagne landaise.",
     features: ["Piscine partagée", "Jardin", "Climatisation", "Cuisine équipée", "Parking"],
+    freeCancellation: true,
     badge: null,
   },
   {
@@ -74,6 +78,7 @@ const demoProperties = [
     ],
     description: "Un cocon bien pensé pour une escapade nature. La terrasse s'ouvre sur la pinède et les pistes cyclables sont à proximité.",
     features: ["Terrasse", "Kitchenette", "Climatisation", "Parking", "Animaux acceptés"],
+    freeCancellation: false,
     badge: null,
   },
   {
@@ -87,6 +92,7 @@ const demoProperties = [
     ],
     description: "Posez vos valises dans cet appartement lumineux à proximité du port, des restaurants et des plages de Capbreton.",
     features: ["Balcon", "Vue port", "Wifi", "Cuisine équipée", "Ascenseur"],
+    freeCancellation: false,
     badge: null,
   },
 ];
@@ -110,7 +116,7 @@ async function main() {
   for (const property of demoProperties) {
     const row = await prisma.property.upsert({
       where: { slug: property.slug },
-      update: {},
+      update: { freeCancellation: property.freeCancellation },
       create: {
         hostId: host.id,
         slug: property.slug,
@@ -128,6 +134,7 @@ async function main() {
         gallery: JSON.stringify(property.gallery),
         description: property.description,
         features: JSON.stringify(property.features),
+        freeCancellation: property.freeCancellation,
         badge: property.badge,
       },
     });

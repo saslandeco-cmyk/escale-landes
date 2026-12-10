@@ -47,6 +47,7 @@ model Property {
   gallery     String
   description String
   features    String
+  freeCancellation Boolean @default(false)
   badge       String?
   createdAt   DateTime  @default(now())
   bookings    Booking[]
